@@ -1,0 +1,13 @@
+{
+  "name": "Доска — совместная онлайн-доска",
+  "short_name": "Доска",
+  "description": "Бесконечный холст со стикерами, фигурами и совместной работой в реальном времени",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

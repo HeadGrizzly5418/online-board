@@ -1,0 +1,19 @@
+{
+  "name": "online-board",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Совместная онлайн-доска: бесконечный холст, стикеры, фигуры, рисование и 3D-стереометрия",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/server.test.mjs",
+    "test:e2e": "node test/run-e2e.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

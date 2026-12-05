@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Доска</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="stylesheet" href="/board.css">
+</head>
+<body class="board-page">
+  <canvas id="canvas" tabindex="0" aria-label="Рабочая область доски"></canvas>
+
+  <div class="hint" id="hint" hidden>
+    <h2>Двойной клик — текст</h2>
+    <p>Или выберите инструмент внизу: карандаш, фигуры, стикеры</p>
+    <p class="hint-sub">Отправьте ссылку коллегам кнопкой «Поделиться» — доска общая и обновляется в реальном времени</p>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand" href="/" title="На главную">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#2563eb"/><path d="M7 16.5l1.2-3.6 6.7-6.7a1.4 1.4 0 0 1 2 2l-6.7 6.7z" fill="#fff"/></svg>
+        <span>Доска</span>
+      </a>
+      <input id="roomName" class="room-name" value="Новая доска" maxlength="80" spellcheck="false" title="Название доски" aria-label="Название доски">
+    </div>
+    <div class="topbar-right">
+      <span class="save-status" id="saveStatus" role="status" aria-live="polite"></span>
+      <div class="users" id="users"></div>
+      <button class="btn btn-primary" id="shareBtn">Поделиться</button>
+      <div class="divider-v"></div>
+      <button class="btn icon" id="undoBtn" title="Отменить (Ctrl+Z)"></button>
+      <button class="btn icon" id="redoBtn" title="Вернуть (Ctrl+Shift+Z)"></button>
+      <button class="btn icon" id="exportBtn" title="Скачать PNG"></button>
+      <button class="btn icon" id="themeBtn" title="Тёмная тема"></button>
+      <button class="btn icon" id="helpBtn" title="Горячие клавиши (?)"></button>
+    </div>
+  </header>
+
+  <div class="toolbar" id="toolbar" role="toolbar" aria-label="Инструменты рисования"></div>
+  <div class="style-panel" id="stylePanel" hidden></div>
+  <div class="style-panel panel-3d" id="panel3d" hidden>
+    <div class="sp-row">
+      <span class="sp-label">Фигура</span>
+      <div class="shape-grid" id="shapeGrid"></div>
+    </div>
+    <div class="sp-row" id="sidesRow" hidden>
+      <span class="sp-label">Сторон в основании</span>
+      <div class="sides-stepper">
+        <button id="sidesMinus" type="button" title="Меньше сторон">&minus;</button>
+        <span id="sidesValue">5</span>
+        <button id="sidesPlus" type="button" title="Больше сторон">+</button>
+      </div>
+    </div>
+    <div class="sp-row task-row">
+      <span class="sp-label">Задача 10–11 класса</span>
+      <select class="task-select" id="taskSelect"></select>
+      <button class="btn-slim" id="taskStartBtn" type="button">Начать задачу</button>
+      <div class="task-prompt" id="taskPrompt" hidden></div>
+      <button class="btn-slim" id="taskCheckBtn" type="button" hidden>Проверить построение</button>
+      <div class="task-result" id="taskResult" hidden></div>
+      <button class="btn-slim" id="taskResetBtn" type="button" hidden>Сбросить задачу</button>
+    </div>
+    <div class="sp-row">
+      <span class="sp-label">Сечение плоскостью</span>
+      <button class="btn-slim" id="sectionBtn" type="button">Построить по 3 точкам</button>
+      <div class="pick-hint" id="pickHint" hidden></div>
+      <div class="stat-line" id="sectionStats" hidden></div>
+      <button class="btn-slim" id="section2dBtn" type="button" hidden>Сечение 2D · натуральная величина</button>
+      <button class="btn-slim" id="sectionClearBtn" type="button" hidden>Убрать сечение</button>
+    </div>
+    <div class="sp-row">
+      <span class="sp-label">Измерения</span>
+      <button class="btn-slim" id="measureBtn" type="button">Измерить расстояние</button>
+      <button class="btn-slim" id="angleBtn" type="button">Измерить угол</button>
+      <div class="stat-line" id="measureStats" hidden></div>
+      <div class="stat-line" id="angleStats" hidden></div>
+      <button class="btn-slim" id="measureClearBtn" type="button" hidden>Убрать измерения</button>
+    </div>
+    <div class="sp-row">
+      <span class="sp-label">Вид</span>
+      <button class="btn-slim" id="rotateModeBtn" type="button">Перетаскивание: перемещение</button>
+      <div class="sp-buttons">
+        <button class="sp-btn" id="labelsBtn" type="button" title="Подписи вершин">Aa</button>
+        <button class="sp-btn" id="axesBtn" type="button" title="Оси координат">xyz</button>
+        <button class="sp-btn" id="resetViewBtn" type="button" title="Сбросить ракурс">Сброс</button>
+        <button class="sp-btn" id="spinBtn" type="button" title="Вращение">&#9654;</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="zoombar">
+    <button class="zoom-btn" id="zoomOut" title="Уменьшить">&minus;</button>
+    <button class="zoom-btn zoom-level" id="zoomReset" title="Масштаб 100%">100%</button>
+    <button class="zoom-btn" id="zoomIn" title="Увеличить">+</button>
+    <button class="zoom-btn" id="zoomFit" title="Показать всё"></button>
+    <button class="zoom-btn" id="gridBtn" title="Сетка: клетки / точки / скрыта (Shift+G)"></button>
+    <button class="zoom-btn" id="snapBtn" title="Привязка к клеткам (G), Alt — временно выключить"></button>
+  </div>
+
+  <div class="selbar" id="selbar" hidden>
+    <div class="selbar-group" id="alignGroup" hidden>
+      <button data-align="left" title="Выровнять по левому краю"></button>
+      <button data-align="hcenter" title="Выровнять по центру (гориз.)"></button>
+      <button data-align="right" title="Выровнять по правому краю"></button>
+      <button data-align="top" title="Выровнять по верху"></button>
+      <button data-align="vcenter" title="Выровнять по центру (верт.)"></button>
+      <button data-align="bottom" title="Выровнять по низу"></button>
+      <button data-align="distH" title="Распределить по горизонтали" hidden></button>
+      <button data-align="distV" title="Распределить по вертикали" hidden></button>
+    </div>
+    <div class="selbar-sep" id="alignSep" hidden></div>
+    <button data-act="front" title="На передний план (Ctrl+])"></button>
+    <button data-act="back" title="На задний план (Ctrl+[)"></button>
+    <button data-act="dup" title="Дублировать (Ctrl+D)"></button>
+    <button data-act="del" title="Удалить (Del)"></button>
+  </div>
+
+  <div class="searchbar" id="searchbar" hidden>
+    <svg viewBox="0 0 24 24" class="search-icon" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-4.2-4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <input id="searchInput" placeholder="Поиск по тексту и стикерам…" spellcheck="false">
+    <span class="search-count" id="searchCount"></span>
+    <button id="searchPrev" title="Предыдущее (Shift+Enter)">↑</button>
+    <button id="searchNext" title="Следующее (Enter)">↓</button>
+    <button id="searchClose" title="Закрыть (Esc)">×</button>
+  </div>
+
+  <div class="ctxmenu" id="ctxmenu" hidden></div>
+
+  <div class="minimap" id="minimap">
+    <canvas id="minimapCanvas"></canvas>
+    <button class="minimap-toggle" id="minimapToggle" title="Свернуть карту">−</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <input type="file" id="fileInput" accept="image/*" multiple hidden>
+  <textarea id="editor" class="editor" hidden spellcheck="false"></textarea>
+
+  <div class="overlay" id="shareModal" hidden>
+    <div class="modal">
+      <h3>Пригласить на доску</h3>
+      <p class="muted">Отправьте ссылку — любой, кто её откроет, сможет рисовать вместе с вами в реальном времени.</p>
+      <div class="share-row">
+        <input id="shareLink" readonly>
+        <button class="btn btn-primary" id="copyLink">Копировать</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn modal-close">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="helpModal" hidden>
+    <div class="modal modal-wide">
+      <h3>Управление</h3>
+      <div class="help-grid">
+        <div class="help-col">
+          <h4>Инструменты</h4>
+          <ul class="keys">
+            <li><kbd>1</kbd> рука, <kbd>2</kbd> выделение, <kbd>3</kbd> карандаш, <kbd>4</kbd> ластик</li>
+            <li><kbd>5</kbd> линия, <kbd>7</kbd> прямоугольник, <kbd>9</kbd> эллипс</li>
+            <li><kbd>V</kbd> выделение</li>
+            <li><kbd>H</kbd> или <kbd>пробел</kbd> — перемещение холста</li>
+            <li><kbd>P</kbd> карандаш</li>
+            <li><kbd>E</kbd> ластик</li>
+            <li><kbd>L</kbd> линия, <kbd>A</kbd> стрелка</li>
+            <li><kbd>R</kbd> прямоугольник, <kbd>O</kbd> эллипс, <kbd>D</kbd> ромб</li>
+            <li><kbd>T</kbd> текст, <kbd>S</kbd> стикер, <kbd>I</kbd> изображение</li>
+            <li><kbd>Shift</kbd>+<kbd>3</kbd> 3D-многогранник</li>
+            <li><kbd>X</kbd> лазерная указка</li>
+          </ul>
+        </div>
+        <div class="help-col">
+          <h4>Действия</h4>
+          <ul class="keys">
+            <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> отменить, <kbd>Ctrl</kbd>+<kbd>Q</kbd> или <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> вернуть</li>
+            <li><kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>V</kbd> копировать / вставить</li>
+            <li><kbd>Ctrl</kbd>+<kbd>D</kbd> дублировать</li>
+            <li><kbd>Ctrl</kbd>+<kbd>F</kbd> поиск по тексту</li>
+            <li><kbd>Ctrl</kbd>+<kbd>]</kbd>/<kbd>[</kbd> на передний / задний план</li>
+            <li><kbd>Shift</kbd>+<kbd>2</kbd> показать выделение</li>
+            <li><kbd>Del</kbd> удалить, <kbd>Enter</kbd> редактировать текст</li>
+            <li><kbd>Shift</kbd>+клик — добавить к выделению</li>
+            <li><kbd>Shift</kbd> при рисовании — ровные фигуры</li>
+            <li><kbd>Alt</kbd> при рисовании — от центра, при переносе — без направляющих</li>
+          </ul>
+        </div>
+        <div class="help-col">
+          <h4>3D-многогранники</h4>
+          <ul class="keys">
+            <li>Панель фигур: куб, призма, пирамида, тетраэдр, октаэдр и другие</li>
+            <li>Обычное перетаскивание перемещает фигуру</li>
+            <li>Включите режим вращения для поворота мышью; <kbd>Alt</kbd>+колесо тоже вращает</li>
+            <li>Крестик в углу также переносит фигуру по холсту</li>
+            <li>Сечение по 3 точкам: вершины, рёбра и середины (точка на ребре прилипает к 1/2, 1/3, 1/4)</li>
+            <li>Измерение расстояний и углов, площадь и периметр сечения, вынос сечения в натуральную величину</li>
+            <li>Вращение кнопкой, оси координат, подписи ABCDA₁B₁C₁D₁, <kbd>Esc</kbd> — отмена</li>
+          </ul>
+        </div>
+        <div class="help-col">
+          <h4>Холст</h4>
+          <ul class="keys">
+            <li>Колесо — вертикальная прокрутка, <kbd>Alt</kbd>+колесо — горизонтальная</li>
+            <li><kbd>Ctrl</kbd>+колесо — зум</li>
+            <li><kbd>Ctrl</kbd>+<kbd>0</kbd> — масштаб 100%</li>
+            <li>Правая кнопка — перемещение холста; короткий ПКМ по элементу — контекстное меню</li>
+            <li>Инструменты расположены внизу доски</li>
+            <li>Двойной клик по холсту — создать текст</li>
+            <li>Двойной клик по стикеру — редактировать текст</li>
+            <li>Сетка: <kbd>Shift</kbd>+<kbd>G</kbd> — вид (клетки/точки/скрыта)</li>
+            <li><kbd>G</kbd> — привязка к клеткам, <kbd>Alt</kbd> — временно отключить</li>
+            <li>Два пальца на тачскрине — зум и сдвиг</li>
+            <li>Клик по аватару — показать курсор участника</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn modal-close">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="nameModal" hidden>
+    <div class="modal modal-narrow">
+      <h3>Как вас зовут?</h3>
+      <p class="muted">Имя видят другие участники доски.</p>
+      <input id="nameInput" maxlength="40" placeholder="Ваше имя">
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="saveName">Продолжить</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

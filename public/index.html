@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мои доски — Доска</title>
+  <meta name="description" content="Ваше пространство для уроков, схем и точных геометрических построений.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#f5f7fc">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="landing dashboard-page">
+  <div class="math-atmosphere" aria-hidden="true">
+    <div class="math-grid"></div>
+    <svg class="math-orbit orbit-one" viewBox="0 0 440 440">
+      <circle cx="220" cy="220" r="155" />
+      <ellipse cx="220" cy="220" rx="155" ry="58" />
+      <path d="M65 220h310M220 65v310M110 110l220 220M330 110 110 330" />
+      <circle class="orbit-point" cx="375" cy="220" r="5" />
+    </svg>
+    <svg class="math-orbit orbit-two" viewBox="0 0 360 360">
+      <path d="M48 290 176 52l136 238zM48 290h264M176 52v238M112 170h128" />
+      <circle cx="48" cy="290" r="4" />
+      <circle cx="176" cy="52" r="4" />
+      <circle cx="312" cy="290" r="4" />
+    </svg>
+    <span class="math-formula formula-one">∑ xᵢ²</span>
+    <span class="math-formula formula-two">a² + b² = c²</span>
+    <span class="math-formula formula-three">π · r²</span>
+    <span class="math-formula formula-four">∠ ABC</span>
+    <span class="math-formula formula-five">√(x² + y²)</span>
+  </div>
+
+  <header class="dashboard-nav">
+    <a class="brand" href="/" aria-label="Доска — главная">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor"/>
+        <path d="M9 22 12 13l9-5 3 3-5 9-10 2Z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+        <path d="m12 13 7 7" fill="none" stroke="#fff" stroke-width="2"/>
+      </svg>
+      <span>Доска</span>
+    </a>
+    <div class="nav-context">
+      <span class="context-dot"></span>
+      <span>Математика · рабочее пространство</span>
+    </div>
+    <span class="nav-badge">3D · 10–11 класс</span>
+  </header>
+
+  <main class="dashboard-main">
+    <section class="dashboard-heading">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-line"></span> ВАШЕ ПРОСТРАНСТВО</div>
+        <h1>Мои доски</h1>
+        <p class="dashboard-lead">Уроки, идеи и точные построения — всё в одном месте.</p>
+      </div>
+      <button class="create-board-btn" id="createBtn" type="button">
+        <span class="create-plus">+</span>
+        <span>Новая доска</span>
+      </button>
+    </section>
+
+    <section class="dashboard-actions" aria-label="Создание и подключение к доске">
+      <div class="action-card create-hint-card">
+        <div class="action-icon blue-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+        <div class="action-copy">
+          <strong>Начать с чистого листа</strong>
+          <span>Бесконечный холст уже готов к работе</span>
+        </div>
+        <button class="text-action" id="createSecondary" type="button">Создать <span>→</span></button>
+      </div>
+      <form class="action-card join-card" id="joinForm">
+        <div class="action-icon violet-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1l1.1-1.1"/></svg>
+        </div>
+        <div class="action-copy join-copy">
+          <strong>Открыть доску по ссылке</strong>
+          <input id="joinInput" placeholder="Вставьте ссылку или код" spellcheck="false" aria-label="Ссылка или код доски">
+        </div>
+        <button class="join-submit" type="submit" title="Открыть доску">→</button>
+      </form>
+    </section>
+
+    <section class="boards-section" id="recent">
+      <div class="boards-heading">
+        <div>
+          <h2>Недавние доски</h2>
+          <p>Открытые на этом устройстве <span id="boardCount"></span></p>
+        </div>
+        <label class="board-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+          <input id="boardSearch" type="search" placeholder="Найти доску" aria-label="Найти доску">
+          <kbd>/</kbd>
+        </label>
+      </div>
+
+      <div class="boards-loading" id="boardsLoading" role="status" aria-label="Загрузка досок">
+        <div class="board-skeleton"></div><div class="board-skeleton"></div><div class="board-skeleton"></div>
+      </div>
+      <div class="boards-error" id="boardsError" role="status" hidden>
+        <span>Не удалось загрузить доски. Проверьте соединение с сервером.</span>
+        <button class="text-action" id="retryBoards" type="button">Повторить ↻</button>
+      </div>
+      <div class="board-grid" id="recentGrid" aria-label="Недавние доски"></div>
+      <div class="board-empty" id="emptyState" hidden>
+        <div class="empty-illustration" aria-hidden="true">
+          <svg viewBox="0 0 120 90"><path d="M15 70 42 22l26 48zM42 22l35 10 28 38H68M42 22v48M15 70h90"/><circle cx="42" cy="22" r="3"/><circle cx="15" cy="70" r="3"/><circle cx="68" cy="70" r="3"/><circle cx="105" cy="70" r="3"/></svg>
+        </div>
+        <h3 id="emptyTitle">Пока здесь пусто</h3>
+        <p id="emptyText">Создайте доску — она появится здесь и будет готова к следующему уроку.</p>
+        <button class="create-board-btn empty-create" id="emptyCreate" type="button">Создать первую доску <span>→</span></button>
+      </div>
+      <div class="no-search-results" id="noSearchResults" hidden>Досок с таким названием нет.</div>
+    </section>
+
+    <footer class="dashboard-footer">
+      <span>Ваше пространство для обучения и идей</span>
+      <span class="footer-math">∴ &nbsp; ∠ &nbsp; π &nbsp; √</span>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="/landing.js"></script>
+</body>
+</html>
