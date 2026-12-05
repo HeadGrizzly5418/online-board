@@ -1,0 +1,8 @@
+node_modules/
+data/
+*.log
+*.tmp
+.project-backups/
+.test-artifacts/
+.DS_Store
+Thumbs.db
